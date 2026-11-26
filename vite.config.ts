@@ -36,6 +36,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
+        home: resolve(import.meta.dirname, 'home.html'),
         ceramic: resolve(import.meta.dirname, 'ceramic-coating.html'),
         'graphene-coating': resolve(import.meta.dirname, 'graphene-coating.html'),
         ppf: resolve(import.meta.dirname, 'ppf.html'),
