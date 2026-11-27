@@ -8,7 +8,6 @@ import {
   MapPin,
   CheckCircle2,
   ChevronRight,
-  ArrowRight,
   ExternalLink,
   Droplets,
   Sun,
@@ -21,10 +20,20 @@ import { Navbar, type NavLinkItem } from "../components/common/Navbar";
 import { FloatingWhatsApp } from "../components/common/FloatingWhatsApp";
 import { WhatsAppIcon } from "../components/common/Icons";
 
-// WhatsApp specific constants per requirements
+// Consistent WhatsApp configuration per requirements
+const WHATSAPP_PHONE = "917305541166";
 const WHATSAPP_DISPLAY = "+91 73055 41166";
-const WHATSAPP_PREFILLED_TEXT = "Hello, I would like to know more about your car care services.";
-const WHATSAPP_URL = `https://wa.me/917305541166?text=${encodeURIComponent(WHATSAPP_PREFILLED_TEXT)}`;
+const WHATSAPP_BASE_URL = `https://wa.me/${WHATSAPP_PHONE}`;
+
+// Helper to safely encode and generate service-specific WhatsApp URLs
+const getServiceWhatsAppUrl = (message: string): string => {
+  return `${WHATSAPP_BASE_URL}?text=${encodeURIComponent(message)}`;
+};
+
+const GENERAL_SERVICES_MESSAGE =
+  "Hi 3M Car Care Studio OMR, I would like to know more about your car care services. Please share the details and pricing.";
+
+const WHATSAPP_URL = getServiceWhatsAppUrl(GENERAL_SERVICES_MESSAGE);
 
 // Navigation links for the new Home Page matching original Navbar font & styling
 const HOME_NAV_LINKS: readonly NavLinkItem[] = [
@@ -40,7 +49,7 @@ const Brand3MText: React.FC<{ className?: string }> = ({ className = "" }) => (
   <span className={`text-[#ED1C24] font-bold ${className}`}>3M</span>
 );
 
-// Services verified from existing website structure & dedicated pages
+// Services verified from existing website structure with service-specific WhatsApp messages
 interface StudioService {
   readonly id: string;
   readonly title: string;
@@ -48,7 +57,7 @@ interface StudioService {
   readonly description: string;
   readonly features: readonly string[];
   readonly image: string;
-  readonly route: string;
+  readonly whatsappMessage: string;
   readonly icon: React.FC<{ className?: string }>;
 }
 
@@ -65,7 +74,8 @@ const SERVICES: readonly StudioService[] = [
       "Chemical & Oxidation Resistance",
     ],
     image: "/3mgallery/ceramic_coating.webp",
-    route: "/ceramic-coating.html",
+    whatsappMessage:
+      "Hi 3M Car Care Studio OMR, I am interested in 3M Ceramic Coating. Please share the details and pricing.",
     icon: Droplets,
   },
   {
@@ -80,7 +90,8 @@ const SERVICES: readonly StudioService[] = [
       "Antistatic Dust Repellency",
     ],
     image: "/3mgallery/graphene_coating.webp",
-    route: "/graphene-coating.html",
+    whatsappMessage:
+      "Hi 3M Car Care Studio OMR, I am interested in 3M Graphene Coating. Please share the details and pricing.",
     icon: Sparkles,
   },
   {
@@ -95,7 +106,8 @@ const SERVICES: readonly StudioService[] = [
       "Stone-Chip & Scratch Barrier",
     ],
     image: "/3mgallery/IMG-20260921-WA0044.webp",
-    route: "/ppf.html",
+    whatsappMessage:
+      "Hi 3M Car Care Studio OMR, I would like to know more about 3M Paint Protection Film (PPF). Please share the available options and pricing.",
     icon: Shield,
   },
   {
@@ -110,7 +122,8 @@ const SERVICES: readonly StudioService[] = [
       "Non-Metallized Zero Signal Loss",
     ],
     image: "/3mgallery/sunfilm1.webp",
-    route: "/sun-film.html",
+    whatsappMessage:
+      "Hi 3M Car Care Studio OMR, I would like to know more about 3M Sun Film. Please share the available options and pricing.",
     icon: Sun,
   },
   {
@@ -125,7 +138,8 @@ const SERVICES: readonly StudioService[] = [
       "Eye Strain Reduction",
     ],
     image: "/3mgallery/sunfilm3.webp",
-    route: "/anti-glare-film.html",
+    whatsappMessage:
+      "Hi 3M Car Care Studio OMR, I would like to know more about 3M Anti-Glare Film. Please share the available options and pricing.",
     icon: Compass,
   },
   {
@@ -140,7 +154,8 @@ const SERVICES: readonly StudioService[] = [
       "Showroom Gloss Restoration",
     ],
     image: "/3mgallery/IMG-20260921-WA0043.webp",
-    route: "/car-detailing.html",
+    whatsappMessage:
+      "Hi 3M Car Care Studio OMR, I am interested in your car detailing services. Please share the details and pricing.",
     icon: Wrench,
   },
   {
@@ -155,7 +170,8 @@ const SERVICES: readonly StudioService[] = [
       "OMR / ECR Saline Resistance",
     ],
     image: "/3mgallery/Videoshot_20260925_183630.webp",
-    route: "/borophene-coating.html",
+    whatsappMessage:
+      "Hi 3M Car Care Studio OMR, I would like to know more about 3M Borophene Coating. Please share the details and pricing.",
     icon: Award,
   },
   {
@@ -170,7 +186,8 @@ const SERVICES: readonly StudioService[] = [
       "Coastal Humidity Defense",
     ],
     image: "/3mgallery/IMG-20260921-WA0049.webp",
-    route: "/anti-rust.html",
+    whatsappMessage:
+      "Hi 3M Car Care Studio OMR, I would like to know more about 3M Car Undercoating. Please share the details and pricing.",
     icon: Layers,
   },
   {
@@ -185,7 +202,8 @@ const SERVICES: readonly StudioService[] = [
       "Touchless Snow Foam Wash",
     ],
     image: "/3mgallery/IMG-20260921-WA0051.webp",
-    route: "/additional-services.html",
+    whatsappMessage:
+      "Hi 3M Car Care Studio OMR, I am interested in your additional car detailing services. Please share the details and pricing.",
     icon: Sparkles,
   },
 ];
@@ -339,14 +357,17 @@ export const HomePage: React.FC = () => {
                 PPF, solar heat rejection films, and precision paint restoration.
               </p>
 
-              {/* Primary & Secondary Call to Actions */}
+              {/* Primary & Secondary Call to Actions - Both Direct WhatsApp */}
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
                 <a
-                  href="#services"
+                  href={getServiceWhatsAppUrl(GENERAL_SERVICES_MESSAGE)}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-lg bg-[#B5121B] hover:bg-[#D71920] active:scale-[0.98] text-white font-heading font-bold uppercase tracking-wider text-sm transition-all duration-200 shadow-xl shadow-red-950/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  aria-label="Explore Our Services on WhatsApp"
                 >
+                  <WhatsAppIcon className="w-4 h-4 fill-white shrink-0" />
                   <span>Explore Our Services</span>
-                  <ArrowRight className="w-4 h-4" />
                 </a>
 
                 <a
@@ -354,6 +375,7 @@ export const HomePage: React.FC = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-lg bg-[#25D366] hover:bg-[#20ba5a] active:scale-[0.98] text-white font-heading font-bold uppercase tracking-wider text-sm transition-all duration-200 shadow-xl shadow-black/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  aria-label="Chat with 3M Car Care Studio OMR on WhatsApp"
                 >
                   <WhatsAppIcon className="w-4 h-4 fill-white shrink-0" />
                   <span>WhatsApp Us</span>
@@ -373,6 +395,10 @@ export const HomePage: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <Award className="w-4 h-4 text-[#ED1C24] shrink-0" />
                   <span>Certified Applicators</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-[#ED1C24] shrink-0" />
+                  <span>Mon – Sun: 9:30 AM – 8:00 PM</span>
                 </div>
               </div>
             </div>
@@ -498,7 +524,7 @@ export const HomePage: React.FC = () => {
         </section>
 
         {/* ─────────────────────────────────────────────────────────────
-            4. SERVICES SECTION
+            4. SERVICES SECTION (DIRECT WHATSAPP ENQUIRY NAVIGATION)
         ───────────────────────────────────────────────────────────── */}
         <section id="services" className="py-20 sm:py-28 bg-[#0A0A0A] border-b border-white/10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 sm:space-y-16">
@@ -514,14 +540,16 @@ export const HomePage: React.FC = () => {
               </h2>
               <p className="text-base sm:text-lg text-neutral-300 font-normal">
                 Authentic 3M automotive treatments designed for long-lasting paint defense, solar heat
-                rejection, and deep optical clarity. Explore any service below.
+                rejection, and deep optical clarity. Enquire directly on WhatsApp below.
               </p>
             </div>
 
-            {/* 9 Services Responsive Grid */}
+            {/* 9 Services Responsive Grid - All direct WhatsApp enquiries */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
               {SERVICES.map((service) => {
                 const IconComponent = service.icon;
+                const serviceWhatsAppUrl = getServiceWhatsAppUrl(service.whatsappMessage);
+
                 return (
                   <article
                     key={service.id}
@@ -568,14 +596,20 @@ export const HomePage: React.FC = () => {
                         </ul>
                       </div>
 
-                      {/* Explore Dedicated Service Page CTA */}
+                      {/* Direct WhatsApp Service Enquiry CTA - No internal page navigation */}
                       <div className="pt-2">
                         <a
-                          href={service.route}
-                          className="w-full inline-flex items-center justify-between px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 active:bg-white/15 border border-white/10 text-white font-heading font-semibold uppercase text-xs tracking-wider transition-all group-hover:border-[#ED1C24]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ED1C24]"
+                          href={serviceWhatsAppUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-full inline-flex items-center justify-between px-4 py-2.5 rounded-lg bg-[#25D366]/15 hover:bg-[#25D366] text-[#25D366] hover:text-white border border-[#25D366]/30 hover:border-[#25D366] font-heading font-bold uppercase text-xs tracking-wider transition-all duration-200 group/btn shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]"
+                          aria-label={`Enquire about ${service.title} on WhatsApp`}
                         >
-                          <span>Explore Service</span>
-                          <ChevronRight className="w-4 h-4 text-[#ED1C24] transition-transform group-hover:translate-x-1" />
+                          <span className="flex items-center gap-2">
+                            <WhatsAppIcon className="w-4 h-4 fill-current shrink-0" />
+                            <span>Enquire on WhatsApp</span>
+                          </span>
+                          <ChevronRight className="w-4 h-4 text-current transition-transform group-hover/btn:translate-x-1" />
                         </a>
                       </div>
                     </div>
@@ -891,7 +925,7 @@ export const HomePage: React.FC = () => {
               <p className="text-white font-bold text-sm">Navigation</p>
               <ul className="space-y-2">
                 <li>
-                  <a href="/home.html" className="hover:text-white transition-colors">
+                  <a href="/3mcarcare" className="hover:text-white transition-colors">
                     Home
                   </a>
                 </li>
