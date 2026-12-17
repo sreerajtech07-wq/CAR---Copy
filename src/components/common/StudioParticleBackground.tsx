@@ -19,6 +19,7 @@ interface Particle {
   radius: number;
   opacity: number;
   glow: boolean;
+  coreFill: string;
 }
 
 export const StudioParticleBackground: React.FC<StudioParticleBackgroundProps> = ({
@@ -46,12 +47,15 @@ export const StudioParticleBackground: React.FC<StudioParticleBackgroundProps> =
     let height = 0;
     let particles: Particle[] = [];
     let animationFrameId: number | null = null;
+    let resizeRafId: number | null = null;
     let isRunning = false;
     let isIntersecting = true;
     let isVisible = typeof document !== "undefined" ? !document.hidden : true;
     let isScrolling = false;
     let scrollTimeout: ReturnType<typeof setTimeout> | null = null;
     let lastTime = performance.now();
+    const isFixed = className.includes("fixed") || window.getComputedStyle(canvas).position === "fixed";
+    const auraFill = `rgba(${auraColor}, 0.14)`;
 
     const getParticleCount = () => {
       const w = width || (typeof window !== "undefined" ? window.innerWidth : 1200);
@@ -86,6 +90,7 @@ export const StudioParticleBackground: React.FC<StudioParticleBackgroundProps> =
           speedMult = 0.18;
           pOpacity = 0.75 + Math.random() * 0.25;
         }
+        const glow = layer === 2;
 
         return {
           x: Math.random() * width,
@@ -94,26 +99,19 @@ export const StudioParticleBackground: React.FC<StudioParticleBackgroundProps> =
           vy: (Math.random() - 0.5) * speedMult,
           radius,
           opacity: pOpacity,
-          glow: layer === 2,
+          glow,
+          coreFill: glow
+            ? `rgba(${glowColor}, ${pOpacity.toFixed(2)})`
+            : `rgba(${particleColor}, ${(pOpacity * 0.45).toFixed(2)})`,
         };
       });
     };
 
-    const resize = () => {
-      const computedPos = window.getComputedStyle(canvas).position;
-      const isFixed = computedPos === "fixed";
-
-      if (isFixed) {
-        width = window.innerWidth;
-        height = window.innerHeight;
-      } else {
-        const parent = canvas.parentElement;
-        const rect = parent ? parent.getBoundingClientRect() : null;
-        width = rect?.width || window.innerWidth;
-        height = rect?.height || (parent ? parent.clientHeight : window.innerHeight);
-      }
-
-      if (width === 0 || height === 0) return;
+    const applyDimensions = (nextWidth: number, nextHeight: number) => {
+      if (nextWidth <= 0 || nextHeight <= 0) return;
+      if (nextWidth === width && nextHeight === height) return;
+      width = nextWidth;
+      height = nextHeight;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.floor(width * dpr);
@@ -126,6 +124,23 @@ export const StudioParticleBackground: React.FC<StudioParticleBackgroundProps> =
       if (isReducedMotion) {
         draw(false);
       }
+    };
+
+    const resize = () => {
+      if (resizeRafId !== null) return;
+      resizeRafId = requestAnimationFrame(() => {
+        resizeRafId = null;
+        if (isFixed) {
+          applyDimensions(window.innerWidth, window.innerHeight);
+        } else {
+          const parent = canvas.parentElement;
+          const rect = parent ? parent.getBoundingClientRect() : null;
+          applyDimensions(
+            rect?.width || window.innerWidth,
+            rect?.height || window.innerHeight
+          );
+        }
+      });
     };
 
     const draw = (updatePositions: boolean = true, delta: number = 1.0) => {
@@ -157,20 +172,18 @@ export const StudioParticleBackground: React.FC<StudioParticleBackgroundProps> =
         if (p.glow) {
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.radius * 2.8, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${auraColor}, 0.14)`;
+          ctx.fillStyle = auraFill;
           ctx.fill();
         }
 
-        // Particle core point
+        // Particle core point (pre-allocated fill string)
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = p.glow
-          ? `rgba(${glowColor}, ${p.opacity})`
-          : `rgba(${particleColor}, ${p.opacity * 0.45})`;
+        ctx.fillStyle = p.coreFill;
         ctx.fill();
 
-        // Delicate connecting filaments (O(N) with nearby neighbor window)
-        if (!isScrolling && !isReducedMotion && i % 2 === 0) {
+        // Delicate connecting filaments on tablet/desktop only to reduce mobile frame blocking
+        if (width >= 768 && !isScrolling && !isReducedMotion && i % 2 === 0) {
           const limit = Math.min(i + 8, len);
           for (let j = i + 1; j < limit; j++) {
             const p2 = particles[j];
@@ -196,7 +209,14 @@ export const StudioParticleBackground: React.FC<StudioParticleBackgroundProps> =
     const render = (time: number) => {
       if (!isRunning) return;
 
-      const delta = Math.min((time - lastTime) / 16.67, 2.0);
+      const elapsed = time - lastTime;
+      // Cap mobile particle framerate at ~30fps to preserve main-thread headroom
+      if (width < 768 && elapsed < 32) {
+        animationFrameId = requestAnimationFrame(render);
+        return;
+      }
+
+      const delta = Math.min(elapsed / 16.67, 2.0);
       lastTime = time;
 
       draw(true, delta);
@@ -232,12 +252,29 @@ export const StudioParticleBackground: React.FC<StudioParticleBackgroundProps> =
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", resize, { passive: true });
+    let parentResizeObserver: ResizeObserver | null = null;
+    if (isFixed) {
+      window.addEventListener("resize", resize, { passive: true });
+      applyDimensions(window.innerWidth, window.innerHeight);
+    } else {
+      const parent = canvas.parentElement;
+      if (parent && typeof ResizeObserver !== "undefined") {
+        parentResizeObserver = new ResizeObserver((entries) => {
+          const entry = entries[0];
+          if (entry) {
+            applyDimensions(entry.contentRect.width, entry.contentRect.height);
+          }
+        });
+        parentResizeObserver.observe(parent);
+      } else {
+        window.addEventListener("resize", resize, { passive: true });
+        resize();
+      }
+    }
 
     // Viewport IntersectionObserver (only for non-fixed localized containers)
     let observer: IntersectionObserver | null = null;
-    const computedPos = window.getComputedStyle(canvas).position;
-    if (computedPos !== "fixed") {
+    if (!isFixed) {
       observer = new IntersectionObserver(
         (entries) => {
           const entry = entries[0];
@@ -276,23 +313,27 @@ export const StudioParticleBackground: React.FC<StudioParticleBackgroundProps> =
     };
     reducedMotionQuery.addEventListener("change", handleMotionChange);
 
-    resize();
-    if (isReducedMotion) {
-      draw(false);
-    } else {
-      startLoop();
+    let startDelayId: ReturnType<typeof setTimeout> | null = null;
+    draw(false);
+    if (!isReducedMotion) {
+      startDelayId = setTimeout(() => {
+        startLoop();
+      }, 300);
     }
 
     return () => {
       stopLoop();
+      if (startDelayId !== null) clearTimeout(startDelayId);
+      if (resizeRafId !== null) cancelAnimationFrame(resizeRafId);
       if (scrollTimeout) clearTimeout(scrollTimeout);
       if (observer) observer.disconnect();
+      if (parentResizeObserver) parentResizeObserver.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       reducedMotionQuery.removeEventListener("change", handleMotionChange);
     };
-  }, [auraColor, density, glowColor, lineColor, opacity, particleColor]);
+  }, [auraColor, className, density, glowColor, lineColor, opacity, particleColor]);
 
   return (
     <canvas

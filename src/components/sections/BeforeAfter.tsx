@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowLeftRight } from "lucide-react";
 import { BEFORE_AFTER_ITEMS } from "../../data/beforeAfter";
+import { getImageKitSrcSet } from "../../utils/imagekit";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -43,17 +44,28 @@ export const BeforeAfter: React.FC = () => {
     const comparison = comparisonRef.current;
     if (!comparison) return;
 
+    let cachedLeft = 0;
+    let cachedWidth = 0;
+
+    const refreshBounds = () => {
+      const rect = comparison.getBoundingClientRect();
+      cachedLeft = rect.left;
+      cachedWidth = rect.width;
+    };
+
     const observer = new ResizeObserver((entries) => {
       if (entries[0]) {
-        setContainerWidth(entries[0].contentRect.width);
+        const w = entries[0].contentRect.width;
+        setContainerWidth(w);
+        refreshBounds();
       }
     });
     observer.observe(comparison);
-    setContainerWidth(comparison.clientWidth);
 
     const updatePosition = (clientX: number) => {
-      const bounds = comparison.getBoundingClientRect();
-      const nextPosition = Math.min(100, Math.max(0, ((clientX - bounds.left) / bounds.width) * 100));
+      if (cachedWidth <= 0) refreshBounds();
+      if (cachedWidth <= 0) return;
+      const nextPosition = Math.min(100, Math.max(0, ((clientX - cachedLeft) / cachedWidth) * 100));
       positionRef.current = nextPosition;
       setPosition(nextPosition);
     };
@@ -64,6 +76,7 @@ export const BeforeAfter: React.FC = () => {
       activePointerId = event.pointerId;
       isDraggingRef.current = true;
       comparison.setPointerCapture(event.pointerId);
+      refreshBounds();
       updatePosition(event.clientX);
     };
 
@@ -146,10 +159,27 @@ export const BeforeAfter: React.FC = () => {
             onKeyDown={handleKeyDown}
             className="group relative aspect-[16/9] sm:aspect-[21/9] touch-none select-none overflow-hidden border border-white/15 bg-dark-900 rounded-sm outline-none focus-visible:border-brand-red focus-visible:ring-2 focus-visible:ring-brand-red/50 cursor-ew-resize shadow-2xl"
           >
-            <img src={item.afterImage} alt={item.afterAlt} className="absolute inset-0 h-full w-full object-cover brightness-[1.05] contrast-[1.05]" draggable={false} />
+            <img
+              src={item.afterImage}
+              srcSet={getImageKitSrcSet(item.afterImage, [640, 960, 1280])}
+              sizes="(max-width: 1023px) 100vw, 70vw"
+              width={1280}
+              height={550}
+              loading="lazy"
+              decoding="async"
+              alt={item.afterAlt}
+              className="absolute inset-0 h-full w-full object-cover brightness-[1.05] contrast-[1.05]"
+              draggable={false}
+            />
             <div className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: `${position}%` }}>
               <img
                 src={item.beforeImage}
+                srcSet={getImageKitSrcSet(item.beforeImage, [640, 960, 1280])}
+                sizes="(max-width: 1023px) 100vw, 70vw"
+                width={1280}
+                height={550}
+                loading="lazy"
+                decoding="async"
                 alt={item.beforeAlt}
                 className="h-full max-w-none object-cover brightness-[0.88] contrast-[0.92] saturate-[0.85]"
                 style={{ width: containerWidth ? `${containerWidth}px` : "100%" }}

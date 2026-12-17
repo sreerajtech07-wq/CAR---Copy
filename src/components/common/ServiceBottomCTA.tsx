@@ -39,7 +39,7 @@ export const ServiceBottomCTA: React.FC<ServiceBottomCTAProps> = ({ serviceName 
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-6 py-3.5 rounded bg-[#25d366] hover:bg-emerald-600 text-white font-mono text-xs font-bold uppercase tracking-wider transition-all shadow-lg shadow-emerald-950/40 active:scale-95"
+            className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-6 py-3.5 rounded bg-[#127A38] hover:bg-[#0F6830] !text-white font-mono text-xs font-bold uppercase tracking-wider transition-all shadow-lg shadow-emerald-950/40 active:scale-95"
           >
             <WhatsAppIcon className="w-4 h-4 fill-white" />
             <span>CHAT ON WHATSAPP</span>

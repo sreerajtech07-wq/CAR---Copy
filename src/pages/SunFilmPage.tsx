@@ -77,17 +77,17 @@ export const SunFilmPage: React.FC = () => {
 
   const galleryImages = [
     {
-      src: "https://images.unsplash.com/photo-1699897483215-a66a9ca292b3?auto=format&fit=crop&w=1200&q=80",
+      src: "https://images.unsplash.com/photo-1699897483215-a66a9ca292b3?auto=format&fit=crop&w=800&q=75",
       title: "3M Crystalline Solar Window Tinting",
       category: "WINDOW TINTING",
     },
     {
-      src: "https://images.unsplash.com/photo-1602970890693-e576d76a900f?auto=format&fit=crop&w=1200&q=80",
+      src: "https://images.unsplash.com/photo-1602970890693-e576d76a900f?auto=format&fit=crop&w=800&q=75",
       title: "Infrared Heat Rejection Evaluation",
       category: "FACILITY ATELIER",
     },
     {
-      src: "https://images.unsplash.com/photo-1562817755-82b96c4c807b?auto=format&fit=crop&w=1200&q=80",
+      src: "https://images.unsplash.com/photo-1562817755-82b96c4c807b?auto=format&fit=crop&w=800&q=75",
       title: "Micro-Precision Glass Heat Shrinking",
       category: "PRECISION CRAFT",
     },

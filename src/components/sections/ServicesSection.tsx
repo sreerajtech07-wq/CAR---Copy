@@ -1,25 +1,54 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { OFFICIAL_SERVICES } from "../../data/services";
 import { ArrowRight } from "lucide-react";
 import { renderWith3MLogo } from "../common/Brand3MLogo";
 
+const buildUnsplashSrcSet = (url: string): string | undefined => {
+  if (!url.includes("images.unsplash.com")) return undefined;
+  return [480, 800, 1200]
+    .map((w) => `${url.replace(/([?&])w=\d+/, `$1w=${w}`)} ${w}w`)
+    .join(", ");
+};
+
 const ServiceShowcase: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const itemWidthRef = useRef<number>(360);
+  const scrollRafRef = useRef<number | null>(null);
   const total = OFFICIAL_SERVICES.length;
 
-  const handleScroll = () => {
-    if (!scrollRef.current) return;
+  useEffect(() => {
     const container = scrollRef.current;
-    const scrollLeft = container.scrollLeft;
-    const itemWidth = container.firstElementChild?.clientWidth || container.clientWidth * 0.86;
-    const newIndex = Math.min(
-      total - 1,
-      Math.max(0, Math.round(scrollLeft / itemWidth))
-    );
-    if (newIndex !== activeIndex) {
-      setActiveIndex(newIndex);
-    }
+    if (!container || typeof ResizeObserver === "undefined") return;
+
+    const updateWidth = () => {
+      const first = container.firstElementChild as HTMLElement | null;
+      itemWidthRef.current = first?.offsetWidth || container.clientWidth * 0.86 || 360;
+    };
+
+    const observer = new ResizeObserver(() => {
+      updateWidth();
+    });
+    observer.observe(container);
+    return () => {
+      observer.disconnect();
+      if (scrollRafRef.current !== null) cancelAnimationFrame(scrollRafRef.current);
+    };
+  }, []);
+
+  const handleScroll = () => {
+    if (scrollRafRef.current !== null) return;
+    scrollRafRef.current = requestAnimationFrame(() => {
+      scrollRafRef.current = null;
+      const container = scrollRef.current;
+      if (!container) return;
+      const itemWidth = itemWidthRef.current || 360;
+      const newIndex = Math.min(
+        total - 1,
+        Math.max(0, Math.round(container.scrollLeft / itemWidth))
+      );
+      setActiveIndex((prev) => (prev !== newIndex ? newIndex : prev));
+    });
   };
 
   return (
@@ -36,6 +65,7 @@ const ServiceShowcase: React.FC = () => {
               viewBox="0 0 24 24" 
               stroke="currentColor" 
               strokeWidth={2.5}
+              aria-hidden="true"
             >
               <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>
@@ -47,7 +77,7 @@ const ServiceShowcase: React.FC = () => {
           <span className="text-sm font-black text-[#F5D58A] drop-shadow-[0_2px_6px_rgba(245,213,138,0.4)]" style={{ color: "#F5D58A" }}>
             {String(activeIndex + 1).padStart(2, "0")}
           </span>
-          <span className="text-zinc-500">/</span>
+          <span className="text-zinc-400">/</span>
           <span className="text-metallic-300 font-semibold">{String(total).padStart(2, "0")}</span>
         </div>
       </div>
@@ -67,15 +97,25 @@ const ServiceShowcase: React.FC = () => {
               className="group relative flex min-h-[25rem] w-[min(86vw,30rem)] shrink-0 snap-start flex-col overflow-hidden border border-white/10 bg-dark-950/70 transition-colors duration-500 hover:border-brand-red/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-red focus-visible:outline-offset-4 lg:min-h-0 lg:w-full lg:flex-row lg:items-stretch lg:border-x-0 lg:border-t-0 lg:bg-transparent lg:py-8 first:lg:border-t"
             >
               <div className="order-2 relative h-48 shrink-0 overflow-hidden bg-dark-900 lg:order-1 lg:h-52 lg:w-1/2">
-                <img src={service.image} alt={`${service.title} service showcase`} className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.04]" loading={index < 2 ? "eager" : "lazy"} />
+                <img
+                  src={service.image}
+                  srcSet={buildUnsplashSrcSet(service.image)}
+                  sizes="(max-width: 1023px) 86vw, 600px"
+                  width={640}
+                  height={360}
+                  alt={`${service.title} service showcase`}
+                  className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.04]"
+                  loading="lazy"
+                  decoding="async"
+                />
                 <span className="absolute left-4 top-4 border border-white/20 bg-dark-950/80 px-2.5 py-1 font-mono text-[9px] tracking-widest text-white">{service.tag}</span>
                 <span 
                   className="absolute right-4 top-4 inline-flex items-center px-3 py-1 text-xs sm:text-sm font-bold font-mono tracking-wider rounded shadow-md z-20"
                   style={{
                     backgroundColor: '#FFFFFF',
                     background: '#FFFFFF',
-                    color: '#B8860B',
-                    border: '1px solid rgba(184, 134, 11, 0.4)',
+                    color: '#855E00',
+                    border: '1px solid rgba(133, 94, 0, 0.45)',
                     zIndex: 20
                   }}
                 >
@@ -88,7 +128,7 @@ const ServiceShowcase: React.FC = () => {
                     <span className="text-base sm:text-lg font-black text-[#F5D58A] drop-shadow-[0_2px_8px_rgba(245,213,138,0.4)]" style={{ color: "#F5D58A" }}>
                       {String(index + 1).padStart(2, "0")}
                     </span>
-                    <span className="text-zinc-400 font-medium">/</span>
+                    <span className="text-zinc-300 font-medium">/</span>
                     <span className="text-xs sm:text-sm font-extrabold tracking-[0.28em] text-[#F5D58A] uppercase" style={{ color: "#F5D58A" }}>
                       SERVICES
                     </span>

@@ -103,9 +103,9 @@ export const FAQSection: React.FC = () => {
             href={`https://wa.me/${BUSINESS.whatsappClean}?text=Hi%2C%20I%20have%20a%20question%20regarding%20detailing%20services.`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs sm:text-sm transition-all shadow-md shadow-emerald-950/40 shrink-0"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#047857] hover:bg-[#065F46] !text-white font-medium text-xs sm:text-sm transition-all shadow-md shadow-emerald-950/40 shrink-0"
           >
-            <MessageCircle className="w-4 h-4" />
+            <MessageCircle className="w-4 h-4" aria-hidden="true" />
             <span>Ask Studio Tech on WhatsApp →</span>
           </a>
         </div>

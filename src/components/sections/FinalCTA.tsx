@@ -31,7 +31,7 @@ export const FinalCTA: React.FC<FinalCTAProps> = ({ onOpenBooking }) => {
             <button
               type="button"
               onClick={onOpenBooking}
-              className="w-full sm:w-auto py-3 sm:py-3.5 px-6 rounded-xl bg-[#A50E14] hover:bg-[#8e0c11] text-white font-heading font-bold text-xs sm:text-sm tracking-wider uppercase flex items-center justify-center gap-2.5 transition-colors shadow-md cursor-pointer"
+              className="w-full sm:w-auto py-3 sm:py-3.5 px-6 rounded-xl bg-[#A50E14] hover:bg-[#8e0c11] !text-white font-heading font-bold text-xs sm:text-sm tracking-wider uppercase flex items-center justify-center gap-2.5 transition-colors shadow-md cursor-pointer"
             >
               <Calendar className="w-4 h-4 shrink-0" />
               <span className="leading-tight">BOOK STUDIO CONSULTATION</span>
@@ -40,7 +40,7 @@ export const FinalCTA: React.FC<FinalCTAProps> = ({ onOpenBooking }) => {
 
           <a
             href={`tel:${BUSINESS.phoneClean}`}
-            className="w-full sm:w-auto py-3 sm:py-3.5 px-6 rounded-xl bg-[#0F8A5F] hover:bg-[#0c724e] text-white font-heading font-bold text-xs sm:text-sm tracking-wider uppercase flex items-center justify-center gap-2.5 transition-colors shadow-md text-center"
+            className="w-full sm:w-auto py-3 sm:py-3.5 px-6 rounded-xl bg-[#0A6E4B] hover:bg-[#08573B] !text-white font-heading font-bold text-xs sm:text-sm tracking-wider uppercase flex items-center justify-center gap-2.5 transition-colors shadow-md text-center"
           >
             <Phone className="w-4 h-4 shrink-0" />
             <span className="leading-tight">CALL STUDIO: {BUSINESS.phone}</span>

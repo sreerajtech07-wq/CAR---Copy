@@ -1,0 +1,60 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "3M Car Care Studio – OMR / ECR",
+    "identifier": "3mcarcarestudioomr.com",
+    "documentationUrl": "https://3mcarcarestudioomr.com/llms.txt",
+    "logoUrl": "https://3mcarcarestudioomr.com/3m.png"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:3mcarcarestudioomr.com:llms-directory",
+      "displayName": "3M Car Care Studio OMR – LLMs Directory & Services",
+      "type": "text/markdown",
+      "url": "https://3mcarcarestudioomr.com/llms.txt",
+      "description": "Structured Markdown summary of 3M Car Care Studio OMR Chennai services, starting prices, verified studio address, opening hours, and WhatsApp/phone contact details.",
+      "tags": [
+        "automotive-detailing",
+        "ceramic-coating",
+        "ppf",
+        "sun-film",
+        "chennai",
+        "omr"
+      ],
+      "capabilities": [
+        "service-catalog",
+        "studio-contact-info",
+        "location-and-hours"
+      ],
+      "representativeQueries": [
+        "What car detailing and paint protection services does 3M Car Care Studio OMR offer?",
+        "Where is 3M Car Care Studio OMR located in Chennai and what are its opening hours?",
+        "How can I contact or book a service at 3M Car Care Studio OMR?"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-17T00:00:00Z"
+    },
+    {
+      "identifier": "urn:air:3mcarcarestudioomr.com:service-matrix",
+      "displayName": "3M Car Care Studio OMR – Sitemap & Service Pages",
+      "type": "application/xml",
+      "url": "https://3mcarcarestudioomr.com/sitemap.xml",
+      "description": "Canonical XML sitemap listing the homepage and dedicated service pages for Ceramic Coating, Graphene Coating, PPF, Sun Film, Anti-Glare Film, Car Detailing, Borophene Coating, Anti-Rust, and Gallery.",
+      "tags": [
+        "sitemap",
+        "navigation",
+        "services"
+      ],
+      "capabilities": [
+        "page-discovery",
+        "service-routes"
+      ],
+      "representativeQueries": [
+        "List all pages on 3mcarcarestudioomr.com",
+        "Find dedicated page URLs for 3M Ceramic Coating and PPF in OMR Chennai"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-17T00:00:00Z"
+    }
+  ]
+}

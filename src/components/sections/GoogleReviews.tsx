@@ -56,7 +56,7 @@ export const GOOGLE_REVIEWS: VerifiedReview[] = [
     carModel: "Kia Seltos",
     text: "All heavy scratches and swirl marks on my black Seltos were completely eliminated. Looks brand new right out of the showroom! Exceptional detailing craftsmanship by the 3M OMR team.",
     initial: "V",
-    bgColor: "#f29900", // Amber
+    bgColor: "#B45309", // Amber (WCAG AA compliant)
   },
   {
     id: 5,
@@ -110,7 +110,7 @@ const MAPS_REVIEW_URL =
 export const GoogleReviews: React.FC = () => {
   const renderStars = (count: number) =>
     Array.from({ length: count }).map((_, i) => (
-      <Star key={i} className="w-3.5 h-3.5 fill-brand-red text-brand-red" />
+      <Star key={i} className="w-3.5 h-3.5 fill-brand-red text-brand-red" aria-hidden="true" />
     ));
 
   return (
@@ -141,12 +141,12 @@ export const GoogleReviews: React.FC = () => {
           <div className="flex items-center gap-4 font-mono text-xs text-metallic-300 shrink-0">
             <div className="flex items-center gap-2">
               <span className="font-display text-3xl font-extrabold text-white">4.5</span>
-              <div className="flex items-center gap-0.5">{renderStars(5)}</div>
+              <div className="flex items-center gap-0.5" role="img" aria-label="4.5 out of 5 star customer rating">{renderStars(5)}</div>
             </div>
             <div className="h-8 w-px bg-white/15" />
             <div className="flex flex-col">
               <span className="text-white font-bold flex items-center gap-1.5">
-                <svg className="w-4 h-4 inline" viewBox="0 0 24 24">
+                <svg className="w-4 h-4 inline" viewBox="0 0 24 24" aria-hidden="true">
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
                   <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
                   <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
@@ -179,7 +179,7 @@ export const GoogleReviews: React.FC = () => {
               <div>
                 {/* 5-Star Rating & Relative Time */}
                 <div className="flex items-center justify-center gap-2 mb-2 pt-1">
-                  <div className="flex items-center gap-0.5">{renderStars(review.rating)}</div>
+                  <div className="flex items-center gap-0.5" role="img" aria-label={`${review.rating} out of 5 stars`}>{renderStars(review.rating)}</div>
                   <span className="text-[10px] font-mono text-metallic-400">• {review.relativeTime}</span>
                 </div>
 

@@ -17,7 +17,7 @@ export interface ImageKitOptions {
 }
 
 /**
- * Constructs an ImageKit URL, appending relative paths cleanly without duplicate slashes.
+ * Constructs an ImageKit URL, appending relative paths cleanly and applying f-auto,q-auto transformations.
  */
 export const getImageKitUrl = (
   pathOrFilename: string,
@@ -38,21 +38,42 @@ export const getImageKitUrl = (
     cleanPath = `${IMAGEKIT_ENDPOINT}/${cleanPath.replace(/^\/+/, "")}`;
   }
 
-  // Extract base URL and any existing query params
-  const [basePart, queryPart] = cleanPath.split("?");
+  // Extract base URL and any existing query params (strip existing tr if rebuilding)
+  const [basePart, rawQueryPart] = cleanPath.split("?");
+  const filteredQuery = rawQueryPart
+    ? rawQueryPart
+        .split("&")
+        .filter((part) => part && !part.startsWith("tr="))
+        .join("&")
+    : "";
 
-  const { width, quality = "auto" } = options;
+  const { width, quality = "auto", format = "auto" } = options;
   const params: string[] = [];
   if (width) params.push(`w-${width}`);
-  if (quality && quality !== "auto") params.push(`q-${quality}`);
+  if (format) params.push(`f-${format}`);
+  if (quality) params.push(`q-${quality}`);
 
   if (params.length === 0) {
-    return queryPart ? `${basePart}?${queryPart}` : basePart;
+    return filteredQuery ? `${basePart}?${filteredQuery}` : basePart;
   }
 
   const trParam = `tr=${params.join(",")}`;
-  const fullQuery = queryPart ? `${queryPart}&${trParam}` : trParam;
+  const fullQuery = filteredQuery ? `${filteredQuery}&${trParam}` : trParam;
   return `${basePart}?${fullQuery}`;
+};
+
+/**
+ * Generates a responsive srcset string for ImageKit assets.
+ */
+export const getImageKitSrcSet = (
+  pathOrFilename: string,
+  widths: readonly number[] = [480, 800, 1200],
+  options: Omit<ImageKitOptions, "width"> = {}
+): string => {
+  if (!pathOrFilename) return "";
+  return widths
+    .map((w) => `${getImageKitUrl(pathOrFilename, { ...options, width: w })} ${w}w`)
+    .join(", ");
 };
 
 /**
@@ -63,8 +84,7 @@ export const getImageKitPosterUrl = (
   options: { width?: number } = {}
 ): string => {
   if (!filenameOrUrl) return "";
-  let filename = filenameOrUrl;
-  filename = filename.replace(/\.[^/.]+$/, ".jpg");
+  const filename = filenameOrUrl.replace(/\.[^/.]+$/, ".jpg");
   return getImageKitUrl(filename, options);
 };
 

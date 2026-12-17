@@ -83,6 +83,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           <img
             src={logoImg}
             alt="3M Logo"
+            width={512}
+            height={512}
             style={{ mixBlendMode: "screen" }}
             className="h-7 sm:h-8 md:h-9 w-auto object-contain shrink-0 group-hover:scale-105 transition-transform duration-200"
             loading="eager"
@@ -118,10 +120,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center space-x-2 px-4 py-2 rounded-sm bg-[#25D366] hover:bg-[#20ba5a] text-white font-mono text-xs tracking-wider uppercase transition-all duration-200 shadow-md shadow-emerald-950/40 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="flex items-center space-x-2 px-4 py-2 rounded-sm bg-[#25D366] hover:bg-[#20ba5a] !text-[#052E16] font-bold font-mono text-xs tracking-wider uppercase transition-all duration-200 shadow-md shadow-emerald-950/40 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 aria-label={`Chat on WhatsApp (${BUSINESS.whatsapp})`}
               >
-                <WhatsAppIcon className="w-3.5 h-3.5 fill-white shrink-0" />
+                <WhatsAppIcon className="w-3.5 h-3.5 fill-[#052E16] shrink-0" aria-hidden="true" />
                 <span>WHATSAPP US</span>
               </a>
 
@@ -165,9 +167,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Chat on WhatsApp"
-              className="px-3 py-1.5 rounded-sm bg-[#25D366] text-white font-mono text-[11px] font-semibold tracking-wider uppercase flex items-center gap-1.5 select-none"
+              className="px-3 py-1.5 rounded-sm bg-[#25D366] !text-[#052E16] font-mono text-[11px] font-bold tracking-wider uppercase flex items-center gap-1.5 select-none"
             >
-              <WhatsAppIcon className="w-3.5 h-3.5 fill-white shrink-0" />
+              <WhatsAppIcon className="w-3.5 h-3.5 fill-[#052E16] shrink-0" aria-hidden="true" />
               <span>WHATSAPP</span>
             </a>
           ) : (
@@ -220,9 +222,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-center space-x-2 py-3 rounded-sm bg-[#25D366] hover:bg-[#20ba5a] text-white font-mono text-xs tracking-wider uppercase shadow-lg font-bold"
+                    className="flex items-center justify-center space-x-2 py-3 rounded-sm bg-[#25D366] hover:bg-[#20ba5a] !text-[#052E16] font-mono text-xs tracking-wider uppercase shadow-lg font-bold"
                   >
-                    <WhatsAppIcon className="w-4 h-4 fill-white shrink-0" />
+                    <WhatsAppIcon className="w-4 h-4 fill-[#052E16] shrink-0" aria-hidden="true" />
                     <span>Chat on WhatsApp: {BUSINESS.whatsapp}</span>
                   </a>
                   <div className={`text-[11px] font-mono text-center ${navbarTone.drawerMeta}`}>

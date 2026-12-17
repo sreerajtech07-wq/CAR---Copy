@@ -29,6 +29,9 @@ export const HeroCanvas = forwardRef<HeroCanvasHandle, HeroCanvasProps>(({ progr
   const isVisibleRef = useRef<boolean>(typeof document !== "undefined" ? !document.hidden : true);
   const hasRenderedFirstFrameRef = useRef<boolean>(false);
   const isSettledRef = useRef<boolean>(false);
+  const reducedMotionRef = useRef<boolean>(
+    typeof window !== "undefined" ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false
+  );
 
   // Gradient caching refs to eliminate per-frame GC allocations
   const cachedGradientsRef = useRef<{
@@ -131,9 +134,7 @@ export const HeroCanvas = forwardRef<HeroCanvasHandle, HeroCanvasProps>(({ progr
         const current = currentTimeRef.current;
         const delta = target - current;
 
-        const prefersReducedMotion =
-          typeof window !== "undefined" &&
-          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const prefersReducedMotion = reducedMotionRef.current;
 
         // Smooth lerp or direct snap for reduced motion
         if (prefersReducedMotion) {
@@ -258,15 +259,22 @@ export const HeroCanvas = forwardRef<HeroCanvasHandle, HeroCanvasProps>(({ progr
     };
   }, [wakeUpdateLoop, pauseUpdateLoop]);
 
-  // Load video via Blob URL for 100% reliable random-access frame seeking across all CDNs
+  // Load optimized video via Blob URL for 100% reliable random-access frame seeking across all CDNs
   useEffect(() => {
     let isCancelled = false;
     let blobUrl: string | null = null;
 
     const loadVideoBlob = async () => {
       try {
-        const response = await fetch("/hero.mp4");
-        if (!response.ok) return;
+        const response = await fetch("/hero-optimized.mp4");
+        if (!response.ok) {
+          const video = videoRef.current;
+          if (video && !isCancelled) {
+            video.src = "/hero-optimized.mp4";
+            video.load();
+          }
+          return;
+        }
         const blob = await response.blob();
         if (isCancelled) return;
 
@@ -278,6 +286,11 @@ export const HeroCanvas = forwardRef<HeroCanvasHandle, HeroCanvasProps>(({ progr
         }
       } catch (err) {
         console.warn("Direct blob loading fallback to standard source:", err);
+        const video = videoRef.current;
+        if (video && !isCancelled) {
+          video.src = "/hero-optimized.mp4";
+          video.load();
+        }
       }
     };
 
@@ -359,26 +372,54 @@ export const HeroCanvas = forwardRef<HeroCanvasHandle, HeroCanvasProps>(({ progr
     };
   }, [drawFrame, wakeUpdateLoop]);
 
-  // Canvas Resize & DevicePixelRatio handling
+  // Track prefers-reduced-motion changes without querying matchMedia per-frame
   useEffect(() => {
-    const handleResize = () => {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    reducedMotionRef.current = mq.matches;
+    const onChange = (e: MediaQueryListEvent) => {
+      reducedMotionRef.current = e.matches;
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
-      const rect = canvas.getBoundingClientRect();
+  // Canvas Resize & DevicePixelRatio handling via ResizeObserver (avoids forced reflow)
+  useEffect(() => {
+    const container = containerRef.current;
+    const canvas = canvasRef.current;
+    if (!container || !canvas) return;
+
+    const applySize = (width: number, height: number) => {
+      if (width <= 0 || height <= 0) return;
       const dpr = Math.min(window.devicePixelRatio || 1, quality?.dpr || 2);
+      const nextW = Math.floor(width * dpr);
+      const nextH = Math.floor(height * dpr);
+      if (canvas.width !== nextW || canvas.height !== nextH) {
+        canvas.width = nextW;
+        canvas.height = nextH;
+        cachedGradientsRef.current.width = 0;
+        drawFrame();
+      }
+    };
 
-      canvas.width = Math.floor(rect.width * dpr);
-      canvas.height = Math.floor(rect.height * dpr);
+    if (typeof ResizeObserver !== "undefined") {
+      const observer = new ResizeObserver((entries) => {
+        const entry = entries[0];
+        if (entry) {
+          applySize(entry.contentRect.width, entry.contentRect.height);
+        }
+      });
+      observer.observe(container);
+      return () => observer.disconnect();
+    }
 
-      // Invalidate cached gradients on resize
-      cachedGradientsRef.current.width = 0;
-
-      drawFrame();
+    const handleResize = () => {
+      const rect = canvas.getBoundingClientRect();
+      applySize(rect.width, rect.height);
     };
 
     handleResize();
-    window.addEventListener("resize", handleResize);
+    window.addEventListener("resize", handleResize, { passive: true });
     return () => window.removeEventListener("resize", handleResize);
   }, [drawFrame, quality?.dpr]);
 
@@ -387,11 +428,10 @@ export const HeroCanvas = forwardRef<HeroCanvasHandle, HeroCanvasProps>(({ progr
       ref={containerRef}
       className="relative w-full h-[100svh] min-h-[600px] overflow-hidden flex items-center justify-center bg-studio-canvas"
     >
-      {/* Hidden HTML5 video element providing video frames */}
+      {/* Hidden HTML5 video element providing video frames (single-fetch via Blob loader) */}
       <video
         ref={videoRef}
-        src="/hero.mp4"
-        preload="auto"
+        preload="none"
         muted
         playsInline
         webkit-playsinline="true"

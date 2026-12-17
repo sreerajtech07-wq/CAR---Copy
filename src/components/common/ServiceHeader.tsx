@@ -27,7 +27,7 @@ export const ServiceHeader: React.FC<ServiceHeaderProps> = ({
           href="/"
           className="inline-flex items-center space-x-1.5 text-xs font-mono font-semibold uppercase tracking-wider text-neutral-300 hover:text-white transition-colors shrink-0"
         >
-          <ArrowLeft className="w-4 h-4 text-brand-red" />
+          <ArrowLeft className="w-4 h-4 text-brand-red" aria-hidden="true" />
           <span className="hidden sm:inline">BACK TO HOME</span>
           <span className="sm:hidden">HOME</span>
         </a>
@@ -54,7 +54,7 @@ export const ServiceHeader: React.FC<ServiceHeaderProps> = ({
             href={`tel:${BUSINESS.phoneClean}`}
             className="inline-flex items-center space-x-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded bg-[#b3141a] hover:bg-red-700 text-white font-mono text-xs font-bold uppercase tracking-wider transition-all shadow-md active:scale-95"
           >
-            <Phone className="w-3.5 h-3.5 fill-current" />
+            <Phone className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
             <span>{BUSINESS.phone}</span>
           </a>
 
@@ -63,10 +63,11 @@ export const ServiceHeader: React.FC<ServiceHeaderProps> = ({
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center space-x-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded bg-[#25d366] hover:bg-emerald-600 text-white font-mono text-xs font-bold uppercase tracking-wider transition-all shadow-md active:scale-95"
+            aria-label={`WhatsApp us about ${serviceName}`}
+            className="inline-flex items-center space-x-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded bg-[#127A38] hover:bg-[#0F6830] !text-white font-mono text-xs font-bold uppercase tracking-wider transition-all shadow-md active:scale-95"
           >
-            <WhatsAppIcon className="w-3.5 h-3.5 fill-white" />
-            <span className="hidden xs:inline">WHATSAPP</span>
+            <WhatsAppIcon className="w-3.5 h-3.5 fill-white" aria-hidden="true" />
+            <span className="hidden sm:inline">WHATSAPP</span>
           </a>
         </div>
       </div>

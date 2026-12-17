@@ -35,6 +35,21 @@ export const HeroSection: React.FC = () => {
     const stage6 = stage6Ref.current;
     const stage7 = stage7Ref.current;
 
+    // Cache nested DOM nodes once to eliminate querySelector calls inside ScrollTrigger onUpdate
+    const subEl = stage2 ? stage2.querySelector(".stage2-subtext") : null;
+    const trackerLine = stage5 ? stage5.querySelector(".ceramic-tracker-line") : null;
+    const line1El = stage7 ? stage7.querySelector(".stage7-line1") : null;
+    const line2El = stage7 ? stage7.querySelector(".stage7-line2") : null;
+    const specItems = stage7 ? Array.from(stage7.querySelectorAll(".spec-stack-item")) : [];
+    const ctaEl = stage7 ? stage7.querySelector(".stage7-cta") : null;
+
+    let prevA1 = -1;
+    let prevA2 = -1;
+    let prevA3 = -1;
+    let prevA5 = -1;
+    let prevA6 = -1;
+    let prevA7 = -1;
+
     const trigger = ScrollTrigger.create({
       trigger: container,
       start: "top top",
@@ -60,21 +75,23 @@ export const HeroSection: React.FC = () => {
           let ls1 = 0.05;
 
           if (frame >= 1 && frame <= 25) {
-            const progIn = (frame - 1) / 24; // 001 -> 025 enter
+            const progIn = (frame - 1) / 24;
             a1 = progIn;
-            ls1 = 0.05 + 0.13 * progIn; // 0.05em -> 0.18em
+            ls1 = 0.05 + 0.13 * progIn;
           } else if (frame > 25 && frame <= 30) {
             const progOut = (frame - 25) / 5;
             a1 = 1 - progOut;
             ls1 = 0.18;
           }
 
-          gsap.set(stage1, { autoAlpha: a1, letterSpacing: `${ls1}em` });
+          if (a1 !== 0 || prevA1 !== 0) {
+            gsap.set(stage1, { autoAlpha: a1, letterSpacing: `${ls1}em` });
+            prevA1 = a1;
+          }
         }
 
         // =========================================================================
         // STAGE 02: FRAME 031 - 075 | NOT JUST CLEAN. PROTECTED. (Paint Correction)
-        // Must appear BEFORE PPF stone impact
         // =========================================================================
         if (stage2) {
           let a2 = 0;
@@ -83,7 +100,7 @@ export const HeroSection: React.FC = () => {
           let aSub = 0;
 
           if (frame >= 31 && frame <= 70) {
-            const progIn = Math.min(1, (frame - 31) / 10); // enter by frame 41
+            const progIn = Math.min(1, (frame - 31) / 10);
             a2 = progIn;
             x2 = -40 * (1 - progIn);
             aSub = 0.85 * progIn;
@@ -96,16 +113,17 @@ export const HeroSection: React.FC = () => {
             ySub = 0;
           }
 
-          gsap.set(stage2, { autoAlpha: a2, x: x2 });
-          const subEl = stage2.querySelector(".stage2-subtext");
-          if (subEl) {
-            gsap.set(subEl, { autoAlpha: aSub, y: ySub });
+          if (a2 !== 0 || prevA2 !== 0) {
+            gsap.set(stage2, { autoAlpha: a2, x: x2 });
+            if (subEl) {
+              gsap.set(subEl, { autoAlpha: aSub, y: ySub });
+            }
+            prevA2 = a2;
           }
         }
 
         // =========================================================================
         // STAGE 03: FRAME 076 - 105 | PAINT PROTECTION FILM (Debris/Impact Event)
-        // Triggers exactly when close-up paint/hood shot & stone impacts begin
         // =========================================================================
         if (stage3) {
           let a3 = 0;
@@ -113,7 +131,7 @@ export const HeroSection: React.FC = () => {
           let y3 = 10;
 
           if (frame >= 76 && frame <= 100) {
-            const progIn = Math.min(1, (frame - 76) / 10); // enter by frame 86
+            const progIn = Math.min(1, (frame - 76) / 10);
             a3 = progIn;
             scale3 = 0.97 + 0.03 * progIn;
             y3 = 10 * (1 - progIn);
@@ -124,13 +142,14 @@ export const HeroSection: React.FC = () => {
             y3 = 0;
           }
 
-          gsap.set(stage3, { autoAlpha: a3, scale: scale3, y: y3 });
+          if (a3 !== 0 || prevA3 !== 0) {
+            gsap.set(stage3, { autoAlpha: a3, scale: scale3, y: y3 });
+            prevA3 = a3;
+          }
         }
 
         // =========================================================================
         // STAGE 04: FRAME 106 - 147 | 9H CERAMIC COATING* (Kia Seltos Water Pour)
-        // MUST BE COMPLETELY GONE BEFORE FRAME 148 (White Hyundai entrance)
-        // Bullets removed completely per spec
         // =========================================================================
         if (stage5) {
           let a5 = 0;
@@ -138,31 +157,28 @@ export const HeroSection: React.FC = () => {
           let y5 = 0;
 
           if (frame >= 106 && frame <= 140) {
-            const progIn = Math.min(1, (frame - 106) / 10); // enter by frame 116
+            const progIn = Math.min(1, (frame - 106) / 10);
             a5 = progIn;
             scale5 = 0.97 + 0.03 * progIn;
           } else if (frame > 140 && frame <= 147) {
-            // Fade out completely before frame 148 White Hyundai entrance
             const progOut = (frame - 140) / 7;
             a5 = 1 - progOut;
             scale5 = 1;
             y5 = -8 * progOut;
           }
 
-          gsap.set(stage5, { autoAlpha: a5, scale: scale5, y: y5 });
-
-          // HUD Tracker Line Effect
-          const trackerLine = stage5.querySelector(".ceramic-tracker-line");
-          if (trackerLine) {
-            const lineScale = frame >= 106 && frame <= 140 ? Math.min(1, (frame - 106) / 14) : frame > 140 ? Math.max(0, 1 - (frame - 140) / 7) : 0;
-            gsap.set(trackerLine, { scaleX: lineScale, transformOrigin: "center center" });
+          if (a5 !== 0 || prevA5 !== 0) {
+            gsap.set(stage5, { autoAlpha: a5, scale: scale5, y: y5 });
+            if (trackerLine) {
+              const lineScale = frame >= 106 && frame <= 140 ? Math.min(1, (frame - 106) / 14) : frame > 140 ? Math.max(0, 1 - (frame - 140) / 7) : 0;
+              gsap.set(trackerLine, { scaleX: lineScale, transformOrigin: "center center" });
+            }
+            prevA5 = a5;
           }
         }
 
         // =========================================================================
         // STAGE 05: FRAME 148 - 230 | GRAPHENE MATRIX COATING (White Hyundai Entrance)
-        // Extended display window so Graphene heading stays on screen for extra scroll interaction.
-        // Bullets removed completely per spec. Fade out ends by frame 230 before Final Armor begins.
         // =========================================================================
         if (stage6) {
           let a6 = 0;
@@ -171,101 +187,97 @@ export const HeroSection: React.FC = () => {
           let pulseScale = 1;
 
           if (frame >= 148 && frame <= 220) {
-            const progIn = Math.min(1, (frame - 148) / 12); // enter by frame 160
+            const progIn = Math.min(1, (frame - 148) / 12);
             a6 = progIn;
             scale6 = 0.96 + 0.04 * progIn;
             blur6 = 6 * (1 - progIn);
 
-            // Single controlled pulse when violet molecular lattice effect peaks (frame 172 - 180)
             if (frame >= 172 && frame <= 180) {
               const pulseProg = (frame - 172) / 8;
               pulseScale = 1 + 0.03 * Math.sin(pulseProg * Math.PI);
             }
           } else if (frame > 220 && frame <= 230) {
-            // Smoothly fade out Graphene text by frame 230
             const progOut = (frame - 220) / 10;
             a6 = 1 - progOut;
             scale6 = 1;
             blur6 = 0;
           }
 
-          gsap.set(stage6, {
-            autoAlpha: a6,
-            scale: scale6 * pulseScale,
-            filter: `blur(${blur6}px)`,
-          });
+          if (a6 !== 0 || prevA6 !== 0) {
+            gsap.set(stage6, {
+              autoAlpha: a6,
+              scale: scale6 * pulseScale,
+              filter: `blur(${blur6}px)`,
+            });
+            prevA6 = a6;
+          }
         }
 
         // =========================================================================
         // STAGE 06: FRAME 231 - 300 (p: 0.82 -> 1.00) | FINAL ARMOR STACK + CTA
-        // Starts after Graphene completely fades out (p >= 0.82)
         // =========================================================================
         if (stage7) {
-          // calcAlpha equivalent for final threshold: p >= 0.82 to 0.86
           const finalArmorOpacity = p < 0.82 ? 0 : Math.min(1, (p - 0.82) / 0.04);
-          gsap.set(stage7, { autoAlpha: finalArmorOpacity });
 
-          let aLine1 = 0;
-          let yLine1 = 30;
-          let blurLine1 = 8;
+          if (finalArmorOpacity !== 0 || prevA7 !== 0) {
+            gsap.set(stage7, { autoAlpha: finalArmorOpacity });
 
-          let aLine2 = 0;
-          let yLine2 = 30;
-          let blurLine2 = 8;
+            let aLine1 = 0;
+            let yLine1 = 30;
+            let blurLine1 = 8;
 
-          let ctaX = 30;
-          let ctaAlpha = 0;
+            let aLine2 = 0;
+            let yLine2 = 30;
+            let blurLine2 = 8;
 
-          if (p >= 0.82) {
-            // Line 1: YOUR CAR DESERVES LAYERS
-            const prog1 = Math.min(1, Math.max(0, (p - 0.82) / 0.05));
-            aLine1 = prog1;
-            yLine1 = 30 * (1 - prog1);
-            blurLine1 = 8 * (1 - prog1);
+            let ctaX = 30;
+            let ctaAlpha = 0;
 
-            // Line 2: MORE THAN JUST A WASH. (staggered)
-            const prog2 = Math.min(1, Math.max(0, (p - 0.85) / 0.05));
-            aLine2 = prog2;
-            yLine2 = 30 * (1 - prog2);
-            blurLine2 = 8 * (1 - prog2);
+            if (p >= 0.82) {
+              const prog1 = Math.min(1, Math.max(0, (p - 0.82) / 0.05));
+              aLine1 = prog1;
+              yLine1 = 30 * (1 - prog1);
+              blurLine1 = 8 * (1 - prog1);
 
-            // CTA glides into position
-            const ctaProg = Math.min(1, Math.max(0, (p - 0.88) / 0.06));
-            ctaAlpha = ctaProg;
-            ctaX = 30 * (1 - ctaProg);
-          }
+              const prog2 = Math.min(1, Math.max(0, (p - 0.85) / 0.05));
+              aLine2 = prog2;
+              yLine2 = 30 * (1 - prog2);
+              blurLine2 = 8 * (1 - prog2);
 
-          const line1El = stage7.querySelector(".stage7-line1");
-          if (line1El) {
-            gsap.set(line1El, { autoAlpha: aLine1, y: yLine1, filter: `blur(${blurLine1}px)` });
-          }
-
-          const line2El = stage7.querySelector(".stage7-line2");
-          if (line2El) {
-            gsap.set(line2El, {
-              autoAlpha: aLine2,
-              y: yLine2,
-              filter: `blur(${blurLine2}px)`,
-            });
-          }
-
-          // Progressive staggered specification stack
-          const specItems = stage7.querySelectorAll(".spec-stack-item");
-          specItems.forEach((item, idx) => {
-            const itemTriggerP = 0.84 + idx * 0.015;
-            let itemAlpha = 0;
-            let itemY = 12;
-            if (p >= itemTriggerP) {
-              const itemProg = Math.min(1, (p - itemTriggerP) / 0.02);
-              itemAlpha = itemProg;
-              itemY = 12 * (1 - itemProg);
+              const ctaProg = Math.min(1, Math.max(0, (p - 0.88) / 0.06));
+              ctaAlpha = ctaProg;
+              ctaX = 30 * (1 - ctaProg);
             }
-            gsap.set(item, { autoAlpha: itemAlpha, y: itemY });
-          });
 
-          const ctaEl = stage7.querySelector(".stage7-cta");
-          if (ctaEl) {
-            gsap.set(ctaEl, { autoAlpha: ctaAlpha, x: ctaX });
+            if (line1El) {
+              gsap.set(line1El, { autoAlpha: aLine1, y: yLine1, filter: `blur(${blurLine1}px)` });
+            }
+
+            if (line2El) {
+              gsap.set(line2El, {
+                autoAlpha: aLine2,
+                y: yLine2,
+                filter: `blur(${blurLine2}px)`,
+              });
+            }
+
+            specItems.forEach((item, idx) => {
+              const itemTriggerP = 0.84 + idx * 0.015;
+              let itemAlpha = 0;
+              let itemY = 12;
+              if (p >= itemTriggerP) {
+                const itemProg = Math.min(1, (p - itemTriggerP) / 0.02);
+                itemAlpha = itemProg;
+                itemY = 12 * (1 - itemProg);
+              }
+              gsap.set(item, { autoAlpha: itemAlpha, y: itemY });
+            });
+
+            if (ctaEl) {
+              gsap.set(ctaEl, { autoAlpha: ctaAlpha, x: ctaX });
+            }
+
+            prevA7 = finalArmorOpacity;
           }
         }
       },

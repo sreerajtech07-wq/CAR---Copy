@@ -69,7 +69,7 @@ export const StatsSection: React.FC = () => {
                   </span>
                 </div>
                 {metric.isRating && (
-                  <div className="mt-2.5 flex items-center gap-1" aria-label="Five star customer rating">
+                  <div className="mt-2.5 flex items-center gap-1" role="img" aria-label="Five star customer rating">
                     {Array.from({ length: 5 }).map((_, index) => (
                       <Star key={index} className="h-3.5 w-3.5 fill-[#F5BD47] text-[#F5BD47]" aria-hidden="true" />
                     ))}

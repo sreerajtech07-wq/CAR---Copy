@@ -1,9 +1,31 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { BUSINESS } from "../../data/business";
 import { Phone, MapPin, Clock, ShieldCheck } from "lucide-react";
 import { InstagramIcon } from "../common/Icons";
 
 export const Footer: React.FC = () => {
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const [loadMapEmbed, setLoadMapEmbed] = useState(false);
+
+  useEffect(() => {
+    const el = mapContainerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setLoadMapEmbed(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setLoadMapEmbed(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "500px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <footer
       id="footer"
@@ -54,17 +76,23 @@ export const Footer: React.FC = () => {
               </a>
             </div>
 
-            {/* Integrated Google Map Iframe */}
-            <div className="w-full h-64 md:h-72 rounded-xl overflow-hidden border border-white/10 shadow-2xl relative mt-4">
-              <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3888.537206042319!2d80.23001667620262!3d12.937439183098869!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a525c631f4a9e11%3A0x95d201f8ce08e478!2s3M%20Car%20Care%20Studio%20-%20Car%20Detailing%2C%20Ceramic%20Coating%20and%20PPF%2C%20OMR%2F%20ECR!5e0!3m2!1sen!2sin!4v1790042596353!5m2!1sen!2sin"
-                className="w-full h-full rounded-lg border border-neutral-800 filter grayscale contrast-125 hover:grayscale-0 transition-all duration-300"
-                style={{ border: 0 }}
-                allowFullScreen
-                loading="lazy"
-                referrerPolicy="strict-origin-when-cross-origin"
-                title="3M Car Care Studio OMR/ECR Location"
-              />
+            {/* Integrated Google Map Iframe (mounted only near viewport to eliminate eager Maps scripts & cookies on boot) */}
+            <div ref={mapContainerRef} className="w-full h-64 md:h-72 rounded-xl overflow-hidden border border-white/10 shadow-2xl relative mt-4 bg-black/60">
+              {loadMapEmbed ? (
+                <iframe
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3888.537206042319!2d80.23001667620262!3d12.937439183098869!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a525c631f4a9e11%3A0x95d201f8ce08e478!2s3M%20Car%20Care%20Studio%20-%20Car%20Detailing%2C%20Ceramic%20Coating%20and%20PPF%2C%20OMR%2F%20ECR!5e0!3m2!1sen!2sin!4v1790042596353!5m2!1sen!2sin"
+                  className="w-full h-full rounded-lg border border-neutral-800 filter grayscale contrast-125 hover:grayscale-0 transition-all duration-300"
+                  style={{ border: 0 }}
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  title="3M Car Care Studio OMR/ECR Location"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-xs font-mono text-neutral-400">
+                  3M Car Care Studio OMR — Interactive Map
+                </div>
+              )}
             </div>
           </div>
 
@@ -148,11 +176,11 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Sub-Footer Bar */}
-        <div className="pt-8 border-t border-neutral-900 flex flex-col md:flex-row items-center justify-between text-xs text-neutral-500 gap-4">
+        <div className="pt-8 border-t border-neutral-900 flex flex-col md:flex-row items-center justify-between text-xs text-neutral-400 gap-4">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <span>© 2026 3M Car Care Studio. All rights reserved.</span>
             <span className="hidden md:inline">•</span>
-            <span className="text-neutral-500">Mettukuppam, OMR, Chennai</span>
+            <span className="text-neutral-400">Mettukuppam, OMR, Chennai</span>
           </div>
           
           {/* Legal Compliance Links */}

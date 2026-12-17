@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { ArrowRight, Shield, Sparkles, Sun, Layers, ChevronLeft, ChevronRight } from "lucide-react";
 import { renderWith3MLogo } from "./Brand3MLogo";
 
@@ -9,6 +9,8 @@ interface RelatedServicesNavProps {
 export const RelatedServicesNav: React.FC<RelatedServicesNavProps> = ({ currentServiceId }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const itemWidthRef = useRef<number>(300);
+  const scrollRafRef = useRef<number | null>(null);
 
   const allServices = [
     {
@@ -56,24 +58,39 @@ export const RelatedServicesNav: React.FC<RelatedServicesNavProps> = ({ currentS
   const filtered = allServices.filter((s) => s.id !== currentServiceId);
   const total = filtered.length;
 
-  const handleScroll = () => {
-    if (!scrollRef.current) return;
+  useEffect(() => {
     const container = scrollRef.current;
-    const scrollLeft = container.scrollLeft;
-    const itemWidth = container.firstElementChild?.clientWidth || container.clientWidth * 0.82;
-    const newIndex = Math.min(
-      total - 1,
-      Math.max(0, Math.round(scrollLeft / itemWidth))
-    );
-    if (newIndex !== activeIndex) {
-      setActiveIndex(newIndex);
-    }
+    if (!container || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      const first = container.firstElementChild as HTMLElement | null;
+      itemWidthRef.current = first?.offsetWidth || container.clientWidth * 0.82 || 300;
+    });
+    observer.observe(container);
+    return () => {
+      observer.disconnect();
+      if (scrollRafRef.current !== null) cancelAnimationFrame(scrollRafRef.current);
+    };
+  }, []);
+
+  const handleScroll = () => {
+    if (scrollRafRef.current !== null) return;
+    scrollRafRef.current = requestAnimationFrame(() => {
+      scrollRafRef.current = null;
+      const container = scrollRef.current;
+      if (!container) return;
+      const itemWidth = itemWidthRef.current || 300;
+      const newIndex = Math.min(
+        total - 1,
+        Math.max(0, Math.round(container.scrollLeft / itemWidth))
+      );
+      setActiveIndex((prev) => (prev !== newIndex ? newIndex : prev));
+    });
   };
 
   const scrollToSlide = (index: number) => {
     if (!scrollRef.current) return;
     const container = scrollRef.current;
-    const itemWidth = container.firstElementChild?.clientWidth || container.clientWidth * 0.82;
+    const itemWidth = itemWidthRef.current || container.clientWidth * 0.82;
     container.scrollTo({
       left: index * itemWidth,
       behavior: "smooth",
@@ -101,7 +118,7 @@ export const RelatedServicesNav: React.FC<RelatedServicesNavProps> = ({ currentS
             <span className="text-sm font-black text-[#F5D58A] drop-shadow-[0_2px_6px_rgba(245,213,138,0.4)]" style={{ color: "#F5D58A" }}>
               {String(activeIndex + 1).padStart(2, "0")}
             </span>
-            <span className="text-zinc-500">/</span>
+            <span className="text-zinc-400">/</span>
             <span className="text-metallic-300 font-semibold">{String(total).padStart(2, "0")}</span>
           </div>
         </div>
@@ -188,16 +205,21 @@ export const RelatedServicesNav: React.FC<RelatedServicesNavProps> = ({ currentS
 
           {/* Swipe controls bar */}
           <div className="flex items-center justify-between mt-2 pt-2 border-t border-white/5">
-            <div className="flex items-center space-x-1.5">
+            <div className="flex items-center space-x-1">
               {filtered.map((_, idx) => (
                 <button
                   key={idx}
+                  type="button"
                   onClick={() => scrollToSlide(idx)}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${
-                    activeIndex === idx ? "w-6 bg-brand-red" : "w-1.5 bg-white/20"
-                  }`}
+                  className="w-6 h-6 flex items-center justify-center rounded-full"
                   aria-label={`Go to slide ${idx + 1}`}
-                />
+                >
+                  <span
+                    className={`block h-1.5 rounded-full transition-all duration-300 ${
+                      activeIndex === idx ? "w-6 bg-brand-red" : "w-1.5 bg-white/30"
+                    }`}
+                  />
+                </button>
               ))}
             </div>
 

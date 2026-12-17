@@ -252,8 +252,8 @@ ${scopeText}
                   onClick={() => setContactPreference(option)}
                   className={`min-h-[44px] px-4 py-2.5 rounded-lg border text-xs font-medium transition-all ${
                     contactPreference === option
-                      ? "bg-red-600 border-red-500 text-white font-bold shadow-md shadow-red-950/40"
-                      : "bg-[#141414] border-neutral-800 text-neutral-400 hover:border-neutral-700"
+                      ? "bg-[#B5121B] border-[#D71920] !text-white font-bold shadow-md shadow-red-950/40"
+                      : "bg-[#141414] border-neutral-800 text-neutral-300 hover:border-neutral-700"
                   }`}
                 >
                   {option}

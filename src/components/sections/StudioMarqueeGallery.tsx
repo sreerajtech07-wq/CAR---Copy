@@ -1,8 +1,12 @@
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect, lazy, Suspense } from "react";
 import { BUSINESS } from "../../data/business";
 import { ArrowUpRight } from "lucide-react";
 import { InstagramIcon } from "../common/Icons";
-import { Lightbox } from "../common/Lightbox";
+import type { LightboxMediaItem } from "../common/Lightbox";
+
+const Lightbox = lazy(() =>
+  import("../common/Lightbox").then((m) => ({ default: m.Lightbox }))
+);
 
 export interface GalleryMediaItem {
   id: string;
@@ -34,8 +38,11 @@ export const StudioMarqueeGallery: React.FC = () => {
   const [startX, setStartX] = useState(0);
   const [scrollLeft, setScrollLeft] = useState(0);
   const [selectedMedia, setSelectedMedia] = useState<GalleryMediaItem | null>(null);
+  const trackLeftRef = useRef(0);
+  const halfScrollWidthRef = useRef(0);
+  const virtualScrollLeftRef = useRef(0);
 
-  // Auto-scrolling marquee effect with viewport & visibility throttling
+  // Auto-scrolling marquee effect with viewport & visibility throttling (zero per-frame layout reads)
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
@@ -44,11 +51,28 @@ export const StudioMarqueeGallery: React.FC = () => {
     let isIntersecting = false;
     let isVisible = typeof document !== "undefined" ? !document.hidden : true;
 
+    const updateTrackMetrics = () => {
+      halfScrollWidthRef.current = track.scrollWidth / 2;
+      virtualScrollLeftRef.current = track.scrollLeft;
+    };
+
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(updateTrackMetrics);
+      resizeObserver.observe(track);
+    } else {
+      updateTrackMetrics();
+    }
+
     const scrollStep = () => {
       if (isIntersecting && isVisible && !isHovered && !isDragging && !selectedMedia && track) {
-        track.scrollLeft += 4;
-        if (track.scrollLeft >= track.scrollWidth / 2) {
-          track.scrollLeft = 0;
+        const half = halfScrollWidthRef.current;
+        if (half > 0) {
+          virtualScrollLeftRef.current += 4;
+          if (virtualScrollLeftRef.current >= half) {
+            virtualScrollLeftRef.current = 0;
+          }
+          track.scrollLeft = virtualScrollLeftRef.current;
         }
       }
       if (isIntersecting && isVisible) {
@@ -60,6 +84,7 @@ export const StudioMarqueeGallery: React.FC = () => {
 
     const startMarquee = () => {
       if (animationFrameId === null && isIntersecting && isVisible) {
+        virtualScrollLeftRef.current = track.scrollLeft;
         animationFrameId = requestAnimationFrame(scrollStep);
       }
     };
@@ -101,6 +126,7 @@ export const StudioMarqueeGallery: React.FC = () => {
     return () => {
       stopMarquee();
       observer.disconnect();
+      if (resizeObserver) resizeObserver.disconnect();
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, [isHovered, isDragging, selectedMedia, items]);
@@ -129,8 +155,9 @@ export const StudioMarqueeGallery: React.FC = () => {
   // Mouse drag-to-scroll handlers
   const handleMouseDown = (e: React.MouseEvent) => {
     if (!trackRef.current) return;
+    trackLeftRef.current = trackRef.current.offsetLeft;
     setIsDragging(true);
-    setStartX(e.pageX - trackRef.current.offsetLeft);
+    setStartX(e.pageX - trackLeftRef.current);
     setScrollLeft(trackRef.current.scrollLeft);
   };
 
@@ -145,9 +172,10 @@ export const StudioMarqueeGallery: React.FC = () => {
   const handleMouseMove = (e: React.MouseEvent) => {
     if (!isDragging || !trackRef.current) return;
     e.preventDefault();
-    const x = e.pageX - trackRef.current.offsetLeft;
+    const x = e.pageX - trackLeftRef.current;
     const walk = (x - startX) * 1.8;
     trackRef.current.scrollLeft = scrollLeft - walk;
+    virtualScrollLeftRef.current = trackRef.current.scrollLeft;
   };
 
   const handleCardClick = (item: GalleryMediaItem) => {
@@ -218,8 +246,18 @@ export const StudioMarqueeGallery: React.FC = () => {
             return (
               <div
                 key={`${item.id}-${index}`}
+                role="button"
+                tabIndex={index >= marqueeItems.length ? -1 : 0}
+                aria-hidden={index >= marqueeItems.length ? true : undefined}
+                aria-label={`Preview ${item.title}`}
                 onClick={() => handleCardClick(item)}
-                className="gallery-card w-[300px] sm:w-[380px] md:w-[440px] aspect-[16/10] shrink-0 rounded-2xl overflow-hidden bg-neutral-900 border border-neutral-800 relative cursor-pointer group shadow-2xl transition-all duration-500 hover:border-red-600/60 hover:scale-[1.02]"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handleCardClick(item);
+                  }
+                }}
+                className="gallery-card w-[300px] sm:w-[380px] md:w-[440px] aspect-[16/10] shrink-0 rounded-2xl overflow-hidden bg-neutral-900 border border-neutral-800 relative cursor-pointer group shadow-2xl transition-all duration-500 hover:border-red-600/60 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red"
               >
                 <img
                   src={cardThumb}
@@ -242,29 +280,33 @@ export const StudioMarqueeGallery: React.FC = () => {
           href={BUSINESS.instagramUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-red-600 hover:bg-red-700 text-white font-mono text-xs font-bold tracking-widest uppercase transition-all duration-300 shadow-lg shadow-red-950/40 hover:scale-105"
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#B91C1C] hover:bg-[#991B1B] !text-white font-mono text-xs font-bold tracking-widest uppercase transition-all duration-300 shadow-lg shadow-red-950/40 hover:scale-105"
         >
-          <InstagramIcon className="w-4 h-4 text-white" />
+          <InstagramIcon className="w-4 h-4 text-white" aria-hidden="true" />
           <span>VIEW GALLERY ON INSTAGRAM</span>
-          <ArrowUpRight className="w-4 h-4 text-white" />
+          <ArrowUpRight className="w-4 h-4 text-white" aria-hidden="true" />
         </a>
       </div>
 
       {/* UNIFIED ENHANCED LIGHTBOX MODAL */}
-      <Lightbox
-        items={validImageItems}
-        currentIndex={
-          selectedMedia
-            ? validImageItems.findIndex(
-                (item) =>
-                  item.id === selectedMedia.id ||
-                  (item.url || item.src) === (selectedMedia.url || selectedMedia.src)
-              )
-            : null
-        }
-        onClose={() => setSelectedMedia(null)}
-        onNavigate={(newIdx) => setSelectedMedia(validImageItems[newIdx])}
-      />
+      {selectedMedia && (
+        <Suspense fallback={null}>
+          <Lightbox
+            items={validImageItems as LightboxMediaItem[]}
+            currentIndex={
+              selectedMedia
+                ? validImageItems.findIndex(
+                    (item) =>
+                      item.id === selectedMedia.id ||
+                      (item.url || item.src) === (selectedMedia.url || selectedMedia.src)
+                  )
+                : null
+            }
+            onClose={() => setSelectedMedia(null)}
+            onNavigate={(newIdx) => setSelectedMedia(validImageItems[newIdx])}
+          />
+        </Suspense>
+      )}
     </section>
   );
 };

@@ -1,14 +1,29 @@
 <!doctype html>
 <html lang="en" class="scroll-smooth bg-[#050505] text-[#F8FAFC]">
   <head>
-    <!-- Google Tag Manager -->
-    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-    })(window,document,'script','dataLayer','GTM-NNZZGCJV');</script>
-    <!-- End Google Tag Manager -->
     <meta charset="UTF-8" />
+    <!-- Google Tag Manager (deferred past initial critical paint, preserves dataLayer & tracking) -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+      (function(){
+        var loaded = false;
+        function loadGtm() {
+          if (loaded) return;
+          loaded = true;
+          var f = document.getElementsByTagName('script')[0];
+          var j = document.createElement('script');
+          j.async = true;
+          j.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-NNZZGCJV';
+          f.parentNode.insertBefore(j, f);
+        }
+        window.addEventListener('load', function(){ setTimeout(loadGtm, 2500); }, { once: true });
+        ['pointerdown','keydown','scroll','touchstart'].forEach(function(ev){
+          window.addEventListener(ev, loadGtm, { once: true, passive: true });
+        });
+      })();
+    </script>
+    <!-- End Google Tag Manager -->
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="icon" type="image/png" sizes="96x96" href="/3m.png" />
     <link rel="apple-touch-icon" href="/3m.png" />
@@ -33,10 +48,12 @@
     <meta name="twitter:description" content="Get authentic 3M Ceramic Coating in OMR, Chennai at 3M Car Care Studio. SiO2 optical gloss shell, hydrophobic water beading, and multi-year paint protection." />
     <meta name="twitter:image" content="https://ik.imagekit.io/3mgallery/3M_XP70.jpg" />
 
-    <!-- Google Fonts -->
+    <!-- Google Fonts (non-blocking load to eliminate FCP render blocking) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link id="gf-css" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600&family=Oswald:wght@200..700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Syne:wght@400;600;700;800&display=swap" media="print">
+    <script>(function(){var l=document.getElementById('gf-css');if(l){l.addEventListener('load',function(){this.media='all';});}})();</script>
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600&family=Oswald:wght@200..700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
   </head>
   <body class="bg-[#050505] text-[#F8FAFC] selection:bg-brand-red selection:text-white antialiased overflow-x-hidden">
     <!-- Google Tag Manager (noscript) -->

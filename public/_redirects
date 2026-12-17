@@ -1,10 +1,10 @@
-# Cloudflare Workers static assets redirect & rewrite configuration
+# Cloudflare Workers static assets routing rules
 # Only relative URL path rules are supported in this file.
-
-# Rewrite /3mcarcare to /3mcarcare.html keeping the clean URL in browser
-/3mcarcare /3mcarcare.html 200
-/3mcarcare/ /3mcarcare.html 200
 
 # Legacy home redirects to the new clean URL
 /home /3mcarcare 301
 /home.html /3mcarcare 301
+
+# Explicit root and clean /3mcarcare internal rewrites for html_handling: "none"
+/ /index.html 200
+/3mcarcare /3mcarcare.html 200

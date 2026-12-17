@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useState, lazy, Suspense } from "react";
 import { BUSINESS } from "../data/business";
+import { getImageKitUrl } from "../utils/imagekit";
 import {
   Phone,
   Compass,
@@ -17,12 +18,23 @@ import { CursorEffect } from "../components/common/CursorEffect";
 import { StudioParticleBackground } from "../components/common/StudioParticleBackground";
 import { FlowBackground } from "../components/common/FlowBackground";
 import { ServiceHeader } from "../components/common/ServiceHeader";
-import { ServiceBottomCTA } from "../components/common/ServiceBottomCTA";
-import { ServiceReviews } from "../components/common/ServiceReviews";
-import { ServiceQuoteWidget } from "../components/common/ServiceQuoteWidget";
-import { RelatedServicesNav } from "../components/common/RelatedServicesNav";
-import { FloatingWhatsApp } from "../components/common/FloatingWhatsApp";
 import { renderWith3MLogo } from "../components/common/Brand3MLogo";
+
+const ServiceBottomCTA = lazy(() =>
+  import("../components/common/ServiceBottomCTA").then((m) => ({ default: m.ServiceBottomCTA }))
+);
+const ServiceReviews = lazy(() =>
+  import("../components/common/ServiceReviews").then((m) => ({ default: m.ServiceReviews }))
+);
+const ServiceQuoteWidget = lazy(() =>
+  import("../components/common/ServiceQuoteWidget").then((m) => ({ default: m.ServiceQuoteWidget }))
+);
+const RelatedServicesNav = lazy(() =>
+  import("../components/common/RelatedServicesNav").then((m) => ({ default: m.RelatedServicesNav }))
+);
+const FloatingWhatsApp = lazy(() =>
+  import("../components/common/FloatingWhatsApp").then((m) => ({ default: m.FloatingWhatsApp }))
+);
 
 export const CeramicPage: React.FC = () => {
   const [activeFaq, setActiveFaq] = useState<number | null>(0);
@@ -78,27 +90,27 @@ export const CeramicPage: React.FC = () => {
 
   const galleryImages = [
     {
-      src: "https://images.unsplash.com/photo-1708805282676-0c15476eb8a2?auto=format&fit=crop&w=1200&q=80",
+      src: "https://images.unsplash.com/photo-1708805282676-0c15476eb8a2?auto=format&fit=crop&w=800&q=75",
       title: "Hydrophobic Contact Angle & Water Beading",
       category: "SURFACE DEFENSE",
     },
     {
-      src: "https://ik.imagekit.io/3mgallery/3mgallery/IMG-20260921-WA0061.jpg",
+      src: getImageKitUrl("3mgallery/IMG-20260921-WA0061.jpg", { width: 640 }),
       title: "Deep Gloss Paint Protection",
       category: "OPTICAL GLOSS",
     },
     {
-      src: "https://ik.imagekit.io/3mgallery/3mgallery/ceramic_coating.jpg",
+      src: getImageKitUrl("3mgallery/ceramic_coating.jpg", { width: 640 }),
       title: "3M Ceramic Coating Matrix",
       category: "COATING MATRIX",
     },
     {
-      src: "https://ik.imagekit.io/3mgallery/3mgallery/graphene_coating.jpg",
+      src: getImageKitUrl("3mgallery/graphene_coating.jpg", { width: 640 }),
       title: "Hydrophobic Surface Shield",
       category: "SURFACE DEFENSE",
     },
     {
-      src: "https://ik.imagekit.io/3mgallery/3mgallery/Videoshot_20260925_183501.jpg",
+      src: getImageKitUrl("3mgallery/Videoshot_20260925_183501.jpg", { width: 640 }),
       title: "Cleanroom Ceramic Inspection",
       category: "INSPECTION TUNNEL",
     },
@@ -196,9 +208,9 @@ export const CeramicPage: React.FC = () => {
                 href={`https://wa.me/${BUSINESS.whatsappClean}?text=Hi%203M%20Car%20Care%20Studio%20OMR,%20I'm%20interested%20in%203M%20Ceramic%20Coating.`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center space-x-1.5 sm:space-x-2 px-3 sm:px-6 py-3.5 rounded-sm bg-[#25d366] hover:bg-emerald-600 text-white font-mono text-[11px] sm:text-xs font-bold tracking-wider uppercase transition-all shadow-lg text-center"
+                className="inline-flex items-center justify-center space-x-1.5 sm:space-x-2 px-3 sm:px-6 py-3.5 rounded-sm bg-[#127A38] hover:bg-[#0F6830] !text-white font-mono text-[11px] sm:text-xs font-bold tracking-wider uppercase transition-all shadow-lg text-center"
               >
-                <MessageSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 fill-current" />
+                <MessageSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 fill-current" aria-hidden="true" />
                 <span className="truncate">WhatsApp Us</span>
               </a>
               <a
@@ -229,7 +241,7 @@ export const CeramicPage: React.FC = () => {
                 <div key={idx} className="flex items-start space-x-3 p-3 rounded-sm bg-white/[0.02] border border-white/5">
                   <ShieldCheck className="w-5 h-5 text-brand-amber shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="font-display text-xs sm:text-sm font-bold text-white uppercase tracking-tight">{item.label}</h4>
+                    <h2 className="font-display text-xs sm:text-sm font-bold text-white uppercase tracking-tight">{item.label}</h2>
                     <p className="text-[11px] text-metallic-400 font-mono leading-tight mt-0.5">{item.desc}</p>
                   </div>
                 </div>
@@ -436,9 +448,12 @@ export const CeramicPage: React.FC = () => {
                 >
                   <img
                     src={img.src}
+                    width={640}
+                    height={640}
                     alt={img.title || "3M Ceramic Coating"}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     loading="lazy"
+                    decoding="async"
                   />
                 </div>
               ))}
@@ -446,11 +461,13 @@ export const CeramicPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Step 8: Category Verified Reviews */}
-        <ServiceReviews category="ceramic" />
+        <Suspense fallback={<div className="min-h-[240px]" aria-hidden="true" />}>
+          {/* Step 8: Category Verified Reviews */}
+          <ServiceReviews category="ceramic" />
 
-        {/* Step 9: Vehicle Quote Widget */}
-        <ServiceQuoteWidget serviceName="3M Ceramic Coating" />
+          {/* Step 9: Vehicle Quote Widget */}
+          <ServiceQuoteWidget serviceName="3M Ceramic Coating" />
+        </Suspense>
 
         {/* Step 10: Ceramic Coating FAQs */}
         <section className="py-16 sm:py-24 border-b border-white/10 bg-transparent relative z-10">
@@ -498,11 +515,13 @@ export const CeramicPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Step 11: Explore Related Services */}
-        <RelatedServicesNav currentServiceId="ceramic" />
+        <Suspense fallback={<div className="min-h-[200px]" aria-hidden="true" />}>
+          {/* Step 11: Explore Related Services */}
+          <RelatedServicesNav currentServiceId="ceramic" />
 
-        {/* Bottom CTA Section */}
-        <ServiceBottomCTA serviceName="Ceramic Coating" />
+          {/* Bottom CTA Section */}
+          <ServiceBottomCTA serviceName="Ceramic Coating" />
+        </Suspense>
       </main>
 
       {/* Footer */}
@@ -514,7 +533,9 @@ export const CeramicPage: React.FC = () => {
           Operating Hours: {BUSINESS.businessHours.display} • Phone: {BUSINESS.phone}
         </p>
       </footer>
-      <FloatingWhatsApp />
+      <Suspense fallback={null}>
+        <FloatingWhatsApp />
+      </Suspense>
     </div>
   );
 };

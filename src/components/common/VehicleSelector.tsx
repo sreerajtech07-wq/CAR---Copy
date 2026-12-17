@@ -218,7 +218,7 @@ export const VehicleSelector: React.FC<VehicleSelectorProps> = ({
                 onClick={() => onVehicleTypeChange(type)}
                 className={`w-full py-2.5 px-2 text-xs sm:text-sm font-bold uppercase tracking-wider rounded-lg border transition-colors duration-150 text-center truncate flex items-center justify-center cursor-pointer ${
                   isSelected
-                    ? "bg-[#ED1C24] text-white border-[#ED1C24] shadow-sm"
+                    ? "bg-[#B5121B] !text-white border-[#D71920] shadow-sm"
                     : "bg-[#141414] text-neutral-300 border-neutral-800 hover:border-neutral-700"
                 }`}
               >

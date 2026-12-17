@@ -1,17 +1,33 @@
 <!doctype html>
 <html lang="en" class="scroll-smooth bg-[#050505] text-[#F8FAFC]">
   <head>
-    <!-- Google Tag Manager -->
-    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-    })(window,document,'script','dataLayer','GTM-NNZZGCJV');</script>
-    <!-- End Google Tag Manager -->
     <meta charset="UTF-8" />
+    <!-- Google Tag Manager (deferred past initial paint, preserves dataLayer & tracking) -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+      (function(){
+        var loaded = false;
+        function loadGtm() {
+          if (loaded) return;
+          loaded = true;
+          var f = document.getElementsByTagName('script')[0];
+          var j = document.createElement('script');
+          j.async = true;
+          j.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-NNZZGCJV';
+          f.parentNode.insertBefore(j, f);
+        }
+        window.addEventListener('load', function(){ setTimeout(loadGtm, 2500); }, { once: true });
+        ['pointerdown','keydown','scroll','touchstart'].forEach(function(ev){
+          window.addEventListener(ev, loadGtm, { once: true, passive: true });
+        });
+      })();
+    </script>
+    <!-- End Google Tag Manager -->
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="icon" type="image/png" sizes="96x96" href="/3m.png" />
     <link rel="apple-touch-icon" href="/3m.png" />
+    <link rel="ard" href="/.well-known/ard.json" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
     
     <!-- Primary Meta Tags -->
@@ -27,7 +43,7 @@
     <meta property="og:url" content="https://3mcarcarestudioomr.com/" />
     <meta property="og:title" content="3M Car Care Studio OMR Chennai | Best Car Detailing &amp; PPF" />
     <meta property="og:description" content="Looking for professional car care, PPF, and ceramic coating in OMR, Chennai? Visit 3M Car Care Studio OMR for premium detailing services." />
-    <meta property="og:image" content="https://3mcarcarestudioomr.com/assets/hero/car_stationary.jpg" />
+    <meta property="og:image" content="https://3mcarcarestudioomr.com/3mgallery/IMG-20260921-WA0044.webp" />
     <meta property="og:site_name" content="3M Car Care Studio OMR" />
     <meta property="og:locale" content="en_IN" />
 
@@ -36,12 +52,14 @@
     <meta name="twitter:url" content="https://3mcarcarestudioomr.com/" />
     <meta name="twitter:title" content="3M Car Care Studio OMR Chennai | Best Car Detailing &amp; PPF" />
     <meta name="twitter:description" content="Looking for professional car care, PPF, and ceramic coating in OMR, Chennai? Visit 3M Car Care Studio OMR for premium detailing services." />
-    <meta name="twitter:image" content="https://3mcarcarestudioomr.com/assets/hero/car_stationary.jpg" />
+    <meta name="twitter:image" content="https://3mcarcarestudioomr.com/3mgallery/IMG-20260921-WA0044.webp" />
 
-    <!-- Google Fonts -->
+    <!-- Google Fonts (non-blocking load) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link id="gf-css" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600;700&family=Oswald:wght@200..700&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@400;600;700;800&display=swap" media="print">
+    <script>(function(){var l=document.getElementById('gf-css');if(l){l.addEventListener('load',function(){this.media='all';});}})();</script>
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600;700&family=Oswald:wght@200..700&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
 
     <!-- LocalBusiness & AutoRepair Structured Data JSON-LD -->
     <script type="application/ld+json">
@@ -49,7 +67,7 @@
       "@context": "https://schema.org",
       "@type": "AutoRepair",
       "name": "3M Car Care Studio – OMR / ECR",
-      "image": "https://3mcarcarestudioomr.com/assets/hero/car_stationary.jpg",
+      "image": "https://3mcarcarestudioomr.com/3mgallery/IMG-20260921-WA0044.webp",
       "@id": "https://3mcarcarestudioomr.com/#organization",
       "url": "https://3mcarcarestudioomr.com/",
       "telephone": "+91 91670 48826",

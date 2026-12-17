@@ -78,12 +78,12 @@ export const PpfPage: React.FC = () => {
 
   const galleryImages = [
     {
-      src: "https://images.unsplash.com/photo-1617898528081-20d57598d40d?auto=format&fit=crop&w=1200&q=80",
+      src: "https://images.unsplash.com/photo-1617898528081-20d57598d40d?auto=format&fit=crop&w=800&q=75",
       title: "3M Scotchgard™ TPU Installation",
       category: "PROTECTION INSTALLATION",
     },
     {
-      src: "https://images.unsplash.com/photo-1652987086612-d948b775d358?auto=format&fit=crop&w=1200&q=80",
+      src: "https://images.unsplash.com/photo-1652987086612-d948b775d358?auto=format&fit=crop&w=800&q=75",
       title: "Precision Edge Tucking & Wrapping",
       category: "FACILITY ATELIER",
     },

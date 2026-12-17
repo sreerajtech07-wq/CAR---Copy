@@ -1,7 +1,6 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 import { resolve } from 'node:path'
-import { existsSync, mkdirSync, copyFileSync } from 'node:fs'
 import { ViteImageOptimizer } from 'vite-plugin-image-optimizer'
 
 function cleanRoutePlugin(): Plugin {
@@ -28,18 +27,6 @@ function cleanRoutePlugin(): Plugin {
         }
         next()
       })
-    },
-    closeBundle() {
-      const distPath = resolve(import.meta.dirname, 'dist')
-      const srcHtml = resolve(distPath, '3mcarcare.html')
-      const targetDir = resolve(distPath, '3mcarcare')
-      const targetHtml = resolve(targetDir, 'index.html')
-      if (existsSync(srcHtml)) {
-        if (!existsSync(targetDir)) {
-          mkdirSync(targetDir, { recursive: true })
-        }
-        copyFileSync(srcHtml, targetHtml)
-      }
     },
   }
 }

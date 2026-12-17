@@ -120,12 +120,12 @@ export const ServiceReviews: React.FC<ServiceReviewsProps> = ({ category }) => {
                   </div>
                 </div>
                 <div className="flex flex-col items-end gap-1">
-                  <div className="flex items-center gap-0.5">
+                  <div className="flex items-center gap-0.5" role="img" aria-label={`${rev.rating} out of 5 stars`}>
                     {Array.from({ length: rev.rating }).map((_, i) => (
-                      <Star key={i} className="w-3.5 h-3.5 fill-[#F5BD47] text-[#F5BD47]" />
+                      <Star key={i} className="w-3.5 h-3.5 fill-[#F5BD47] text-[#F5BD47]" aria-hidden="true" />
                     ))}
                   </div>
-                  <span className="text-[10px] font-mono text-metallic-500">
+                  <span className="text-[10px] font-mono text-metallic-400">
                     {rev.relativeTime}
                   </span>
                 </div>

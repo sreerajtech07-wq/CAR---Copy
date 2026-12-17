@@ -1,7 +1,7 @@
 import React from "react";
 import { CheckCircle2 } from "lucide-react";
 import { getWhatsAppInquiryUrl } from "../../utils/whatsapp";
-import { getImageKitUrl } from "../../utils/imagekit";
+import { getImageKitUrl, getImageKitSrcSet } from "../../utils/imagekit";
 
 export interface ServiceCardData {
   id: string;
@@ -200,13 +200,19 @@ export const AllServicesSection: React.FC = () => {
               {/* Card Image Header */}
               <div className="relative h-56 min-h-[14rem] w-full overflow-hidden bg-dark-900">
                 <img
-                  src={srv.image || "/3mgallery/ceramic_coating.webp"}
+                  src={getImageKitUrl(srv.image, { width: 640 }) || "/3mgallery/ceramic_coating.webp"}
+                  srcSet={srv.image ? getImageKitSrcSet(srv.image, [400, 640, 960]) : undefined}
+                  sizes="(max-width: 767px) 92vw, (max-width: 1023px) 45vw, 400px"
+                  width={640}
+                  height={360}
                   alt={srv.name}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                   loading="lazy"
+                  decoding="async"
                   onError={(e) => {
                     const target = e.currentTarget;
                     if (target.src !== "/3mgallery/ceramic_coating.webp" && !target.src.endsWith("/3mgallery/ceramic_coating.webp")) {
+                      target.srcset = "";
                       target.src = "/3mgallery/ceramic_coating.webp";
                     }
                   }}
@@ -226,8 +232,8 @@ export const AllServicesSection: React.FC = () => {
                   style={{
                     backgroundColor: '#FFFFFF',
                     background: '#FFFFFF',
-                    color: '#B8860B',
-                    border: '1px solid rgba(184, 134, 11, 0.4)',
+                    color: '#855E00',
+                    border: '1px solid rgba(133, 94, 0, 0.45)',
                     zIndex: 20
                   }}
                 >
@@ -263,7 +269,7 @@ export const AllServicesSection: React.FC = () => {
                     <ul className="space-y-1.5">
                       {srv.capabilities.map((cap, i) => (
                         <li key={i} className="flex items-center space-x-2 text-xs text-metallic-200">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-brand-red shrink-0" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-brand-red shrink-0" aria-hidden="true" />
                           <span>{cap}</span>
                         </li>
                       ))}
@@ -286,9 +292,10 @@ export const AllServicesSection: React.FC = () => {
                     href={getWhatsAppInquiryUrl(srv.name, "book")}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`Book ${srv.name} service on WhatsApp`}
                     className="font-mono text-xs text-white hover:text-brand-red uppercase tracking-wider font-bold transition-colors"
                   >
-                    BOOK SERVICE →
+                    BOOK SERVICE <span aria-hidden="true">→</span>
                   </a>
                 </div>
               </div>
