@@ -21,8 +21,8 @@ import { FloatingWhatsApp } from "../components/common/FloatingWhatsApp";
 import { WhatsAppIcon } from "../components/common/Icons";
 
 // Consistent WhatsApp configuration per requirements
-const WHATSAPP_PHONE = "917305541166";
-const WHATSAPP_DISPLAY = "+91 73055 41166";
+const WHATSAPP_PHONE = "917601933555";
+const WHATSAPP_DISPLAY = "+91 76019 33555";
 const WHATSAPP_BASE_URL = `https://wa.me/${WHATSAPP_PHONE}`;
 
 // Helper to safely encode and generate service-specific WhatsApp URLs
